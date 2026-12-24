@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="eyebrow">WEDDINGOS / ПЛАНИРОВАНИЕ</div>
+<h1 class="h2 mb-3">Редактирование подрядчика</h1>
+
+<div class="card p-3" style="max-width: 650px;">
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label class="form-label">Категория</label>
+        <input class="form-control mb-3" name="category"
+               value="{{ item.category }}" required>
+
+        <label class="form-label">Название</label>
+        <input class="form-control mb-3" name="name"
+               value="{{ item.name }}" required>
+
+        <label class="form-label">Контактное лицо</label>
+        <input class="form-control mb-3" name="contact"
+               value="{{ item.contact or '' }}">
+
+        <label class="form-label">Телефон</label>
+        <input class="form-control mb-3" name="phone"
+               value="{{ item.phone or '' }}">
+
+        <label class="form-label">Актуальная стоимость, ₽</label>
+        <input class="form-control mb-3" name="price" type="number"
+               min="0" step="0.01" value="{{ item.price or 0 }}" required>
+
+        <label class="form-label">Статус</label>
+        <select class="form-select mb-3" name="status">
+            {% for status in ['На рассмотрении', 'Связались', 'Договорились', 'Отказ'] %}
+            <option value="{{ status }}"
+                {% if (item.status or 'На рассмотрении') == status %}selected{% endif %}>
+                {{ status }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <label class="form-label">Заметки</label>
+        <textarea class="form-control mb-3" name="notes" rows="3">{{ item.notes or '' }}</textarea>
+
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary">Сохранить</button>
+            <a href="{{ url_for('vendors') }}" class="btn btn-outline-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="eyebrow">WEDDINGOS / ФИНАНСЫ</div>
+<h1 class="h2 mb-3">Редактирование статьи бюджета</h1>
+
+<div class="card p-3" style="max-width: 650px;">
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label class="form-label">Категория</label>
+        <input class="form-control mb-3" name="category"
+               value="{{ item.category }}" required>
+
+        <label class="form-label">Статья расходов</label>
+        <input class="form-control mb-3" name="title"
+               value="{{ item.title }}" required>
+
+        <label class="form-label">Зона ответственности</label>
+        <select class="form-select mb-3" name="responsibility">
+            {% for value in ['Молодые', 'Родители жениха', 'Родители невесты'] %}
+            <option value="{{ value }}"
+                {% if (item.responsibility or 'Молодые') == value %}selected{% endif %}>
+                {{ value }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <label class="form-label">План, ₽</label>
+        <input class="form-control mb-3" name="planned" type="number"
+               min="0" step="0.01" value="{{ item.planned or 0 }}">
+
+        <label class="form-label">Факт, ₽</label>
+        <input class="form-control mb-3" name="actual" type="number"
+               min="0" step="0.01"
+               value="{{ item.actual if item.actual is not none else '' }}"
+               placeholder="Пока не указан">
+
+        <label class="form-label">Оплачено, ₽</label>
+        <input class="form-control mb-3" name="paid_amount" type="number"
+               min="0" step="0.01" value="{{ item.paid_amount or 0 }}">
+
+        {% set cost = item.actual if item.actual is not none else (item.planned or 0) %}
+        <div class="small text-secondary mb-3">
+            Остаток к оплате:
+            <strong>{{ '%.2f'|format((cost - (item.paid_amount or 0))|float) }} ₽</strong>
+        </div>
+
+        <label class="form-label">Заметки</label>
+        <textarea class="form-control mb-3" name="notes" rows="3">{{ item.notes or '' }}</textarea>
+
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary">Сохранить</button>
+            <a href="{{ url_for('budget') }}" class="btn btn-outline-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

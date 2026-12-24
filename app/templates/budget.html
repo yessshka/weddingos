@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="eyebrow">WEDDINGOS / ФИНАНСЫ</div>
+<h1 class="h2 mb-3">Бюджет свадьбы</h1>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-3"><div class="stat">
+        <div class="text-secondary">Запланировано</div>
+        <div class="number">{{ '%.2f'|format(planned|float) }} ₽</div>
+    </div></div>
+    <div class="col-md-3"><div class="stat">
+        <div class="text-secondary">Фактические расходы</div>
+        <div class="number">{{ '%.2f'|format(actual|float) }} ₽</div>
+    </div></div>
+    <div class="col-md-3"><div class="stat">
+        <div class="text-secondary">Оплачено</div>
+        <div class="number">{{ '%.2f'|format(items|sum(attribute='paid_amount')|float) }} ₽</div>
+    </div></div>
+    <div class="col-md-3"><div class="stat">
+        <div class="text-secondary">Осталось оплатить</div>
+        <div class="number">{{ '%.2f'|format(remaining|float) }} ₽</div>
+    </div></div>
+</div>
+
+<div class="row g-3">
+{% if can_edit %}
+<div class="col-lg-4">
+    <div class="card p-3">
+        <h2 class="h5">Новая статья</h2>
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label class="form-label">Категория</label>
+            <input class="form-control mb-2" name="category" required>
+
+            <label class="form-label">Статья расходов</label>
+            <input class="form-control mb-2" name="title" required>
+
+            <label class="form-label">Зона ответственности</label>
+            <select class="form-select mb-2" name="responsibility">
+                <option>Молодые</option>
+                <option>Родители жениха</option>
+                <option>Родители невесты</option>
+            </select>
+
+            <label class="form-label">План, ₽</label>
+            <input class="form-control mb-2" name="planned" type="number" min="0" step="0.01" value="0">
+
+            <label class="form-label">Факт, ₽</label>
+            <input class="form-control mb-2" name="actual" type="number" min="0" step="0.01" placeholder="Пока не указан">
+
+            <label class="form-label">Оплачено, ₽</label>
+            <input class="form-control mb-2" name="paid_amount" type="number" min="0" step="0.01" value="0">
+
+            <label class="form-label">Заметки</label>
+            <textarea class="form-control mb-3" name="notes" rows="2"></textarea>
+
+            <button class="btn btn-primary w-100">Добавить</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<div class="{% if can_edit %}col-lg-8{% else %}col-12{% endif %}">
+    <div class="card p-3 table-responsive">
+        <table class="table align-middle">
+            <thead><tr>
+                <th>Категория / статья</th>
+                <th>Ответственность</th>
+                <th>План</th>
+                <th>Факт</th>
+                <th>Оплачено</th>
+                <th>Остаток</th>
+                {% if can_edit %}<th>Действия</th>{% endif %}
+            </tr></thead>
+            <tbody>
+            {% for x in items %}
+            {% set cost = x.actual if x.actual is not none else (x.planned or 0) %}
+            <tr>
+                <td>
+                    <strong>{{ x.category }}</strong>
+                    <div>{{ x.title }}</div>
+                    {% if x.notes %}<div class="small text-secondary">{{ x.notes }}</div>{% endif %}
+                </td>
+                <td>{{ x.responsibility or 'Молодые' }}</td>
+                <td>{{ '%.2f'|format((x.planned or 0)|float) }} ₽</td>
+                <td>
+                    {% if x.actual is not none %}
+                        {{ '%.2f'|format(x.actual|float) }} ₽
+                    {% else %}
+                        <span class="text-secondary">Не указан</span>
+                    {% endif %}
+                </td>
+                <td>{{ '%.2f'|format((x.paid_amount or 0)|float) }} ₽</td>
+                <td>{{ '%.2f'|format((cost - (x.paid_amount or 0))|float) }} ₽</td>
+                {% if can_edit %}
+                <td class="text-nowrap">
+                    <a class="btn btn-sm btn-outline-primary"
+                       href="{{ url_for('edit_budget', item_id=x.id) }}">Изменить</a>
+                    <form method="post" action="{{ url_for('delete_item', kind='budget', item_id=x.id) }}"
+                          class="d-inline" onsubmit="return confirm('Удалить эту статью бюджета?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn btn-sm btn-outline-danger">×</button>
+                    </form>
+                </td>
+                {% endif %}
+            </tr>
+            {% else %}
+            <tr><td colspan="{{ 7 if can_edit else 6 }}" class="text-center text-secondary">Статей бюджета пока нет</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>
+{% endblock %}

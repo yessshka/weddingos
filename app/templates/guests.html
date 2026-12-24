@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="mb-4">
+    <div class="eyebrow">WEDDINGOS / ПЛАНИРОВАНИЕ</div>
+    <h1 class="h2">Гости</h1>
+    <p class="text-secondary mb-0">Список приглашённых и организация проживания</p>
+    <div class="mt-3 d-flex flex-wrap gap-2">
+        <a href="{{ url_for('invitation') }}" class="btn btn-outline-primary" target="_blank" rel="noopener">
+            Предпросмотр приглашения
+        </a>
+        <a href="{{ url_for('export_guests') }}" class="btn btn-outline-success">
+            <i class="bi bi-file-earmark-excel"></i> Скачать Excel
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card p-3 h-100">
+            <div class="text-secondary small">Нужно разместить</div>
+            <div class="h2 mb-0">{{ housing_needed_people }}</div>
+            <div class="small text-secondary">человек</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 h-100">
+            <div class="text-secondary small">Проживание уточняется</div>
+            <div class="h2 mb-0">{{ housing_pending_count }}</div>
+            <div class="small text-secondary">записей гостей</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 h-100">
+            <div class="text-secondary small">Не нуждаются в жилье</div>
+            <div class="h2 mb-0">{{ housing_no_count }}</div>
+            <div class="small text-secondary">записей гостей</div>
+        </div>
+    </div>
+</div>
+
+{% if can_edit %}
+<div class="card p-3 mb-4">
+    <h2 class="h5 mb-3">Добавить гостя</h2>
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Имя и фамилия</label>
+                <input class="form-control" name="name" required maxlength="140">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Кем приходится</label>
+                <input class="form-control" name="side"
+                       placeholder="Например: друг жениха, мама невесты"
+                       maxlength="100">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Телефон</label>
+                <input class="form-control" name="phone">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Ответ на приглашение</label>
+                <select class="form-select" name="rsvp">
+                    <option>Ожидает</option>
+                    <option>Подтвердил</option>
+                    <option>Отказался</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Проживание</label>
+                <select class="form-select" name="housing_status">
+                    <option>Уточняется</option>
+                    <option>Нужно</option>
+                    <option>Не нужно</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Количество человек</label>
+                <input class="form-control" type="number" name="housing_people" min="1" value="1" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Дата заезда</label>
+                <input class="form-control" type="date" name="arrival_date">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Дата выезда</label>
+                <input class="form-control" type="date" name="departure_date">
+            </div>
+            <div class="col-12">
+                <label class="form-label">Комментарий по проживанию</label>
+                <textarea class="form-control" name="housing_notes" rows="2"></textarea>
+            </div>
+            <div class="col-12">
+                <label class="form-label">Общие заметки</label>
+                <textarea class="form-control" name="notes" rows="2"></textarea>
+            </div>
+        </div>
+        <button class="btn btn-primary mt-3">Добавить гостя</button>
+    </form>
+</div>
+{% endif %}
+
+<div class="card p-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 mb-0">Список приглашённых</h2>
+        <span class="text-secondary small">Всего: {{ items|length }}</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Гость</th>
+                    <th>Кем приходится</th>
+                    <th>RSVP</th>
+                    <th>Проживание</th>
+                    <th>Человек</th>
+                    <th>Заезд / выезд</th>
+                    {% if can_edit %}<th></th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>
+                        <strong>{{ item.name }}</strong>
+                        {% if item.phone %}
+                        <div class="small text-secondary">{{ item.phone }}</div>
+                        {% endif %}
+                    </td>
+                    <td>{{ item.side or '—' }}</td>
+                    <td>{{ item.rsvp or 'Ожидает' }}</td>
+                    <td>
+                        {% if item.housing_status == 'Нужно' %}
+                            <span class="badge text-bg-warning">Нужно</span>
+                        {% elif item.housing_status == 'Не нужно' %}
+                            <span class="badge text-bg-secondary">Не нужно</span>
+                        {% else %}
+                            <span class="badge text-bg-info">Уточняется</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ item.housing_people }}</td>
+                    <td>
+                        <div class="small">Заезд: {{ item.arrival_date.strftime('%d.%m.%Y') if item.arrival_date else '—' }}</div>
+                        <div class="small">Выезд: {{ item.departure_date.strftime('%d.%m.%Y') if item.departure_date else '—' }}</div>
+                    </td>
+                    {% if can_edit %}
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-success" href="{{ invite_urls[item.id] }}" target="_blank" rel="noopener" title="Открыть персональное приглашение">Приглашение</a>
+                        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('edit_guest', guest_id=item.id) }}">Изменить</a>
+                        <form method="post" action="{{ url_for('delete_item', kind='guest', item_id=item.id) }}" class="d-inline" onsubmit="return confirm('Удалить гостя?')">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="btn btn-sm btn-outline-danger">×</button>
+                        </form>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-secondary py-4">Гостей пока нет</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

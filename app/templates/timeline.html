@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="mb-4">
+    <div class="eyebrow">WEDDINGOS / НАШ ОСОБЕННЫЙ ДЕНЬ</div>
+    <h1 class="h2 mb-1">Тайминг дня</h1>
+    <div class="text-secondary">Весь свадебный день — от первых сборов до финала вечера</div>
+    <div class="timeline-date">
+        <span>♡</span>
+        3 сентября 2027
+    </div>
+</div>
+
+<div class="row g-4">
+    {% if can_edit %}
+    <div class="col-lg-4">
+        <div class="card p-3 timeline-form">
+            <h2 class="h5 mb-1">Новое событие</h2>
+            <p class="small text-secondary mb-3">Добавь следующий этап свадебного дня</p>
+
+            <form method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <label class="form-label mt-2">Название события</label>
+                <input class="form-control" name="title" required maxlength="180"
+                       placeholder="Например, сбор гостей">
+
+                <label class="form-label mt-3">Время начала</label>
+                <input class="form-control" type="time" name="start_time" required>
+
+                <label class="form-label mt-3">Длительность (минуты)</label>
+                <input class="form-control" type="number" name="duration_minutes"
+                       value="60" min="1" max="1440" required>
+
+                <label class="form-label mt-3">Место проведения</label>
+                <input class="form-control" name="location" maxlength="180"
+                       placeholder="Где будет проходить">
+
+                <label class="form-label mt-3">Ответственный</label>
+                <input class="form-control" name="responsible" maxlength="120"
+                       placeholder="Кто отвечает">
+
+                <label class="form-label mt-3">Описание</label>
+                <textarea class="form-control" name="description" rows="3"
+                          placeholder="Детали события..."></textarea>
+
+                <button class="btn btn-primary mt-3 w-100">
+                    + Добавить событие
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="{% if can_edit %}col-lg-8{% else %}col-12{% endif %}">
+        <div class="card p-3 p-md-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h2 class="h5 mb-1">Расписание</h2>
+                    <div class="small text-secondary">
+                        {% if events %}
+                            {{ events|length }} событий · по времени начала
+                        {% else %}
+                            Здесь появится программа дня
+                        {% endif %}
+                    </div>
+                </div>
+                <span class="heart">♡</span>
+            </div>
+
+            {% if events %}
+            <div class="timeline-list">
+                {% for event in events %}
+                <div class="timeline-item">
+                    <div class="timeline-time">
+                        <div class="timeline-time-start">{{ event.start_time }}</div>
+                        <div class="timeline-time-end">{{ event.end_time }}</div>
+                    </div>
+
+                    <div class="timeline-marker
+                        {% if event.status == 'Подтверждено' %}timeline-marker-confirmed
+                        {% elif event.status == 'Завершено' %}timeline-marker-completed
+                        {% else %}timeline-marker-planned{% endif %}">
+                    </div>
+
+                    <div class="timeline-event">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <h3 class="timeline-event-title">{{ event.title }}</h3>
+                            <span class="timeline-status
+                                {% if event.status == 'Подтверждено' %}timeline-status-confirmed
+                                {% elif event.status == 'Завершено' %}timeline-status-completed
+                                {% else %}timeline-status-planned{% endif %}">
+                                {{ event.status }}
+                            </span>
+                        </div>
+
+                        <div class="timeline-meta">
+                            <span>◷ {{ event.duration_minutes }} мин.</span>
+                            {% if event.location %}
+                            <span>⌖ {{ event.location }}</span>
+                            {% endif %}
+                            {% if event.responsible %}
+                            <span>♙ {{ event.responsible }}</span>
+                            {% endif %}
+                        </div>
+
+                        {% if event.description %}
+                        <div class="timeline-description">{{ event.description }}</div>
+                        {% endif %}
+
+                        {% if can_edit %}
+                        <div class="d-flex gap-2 mt-3">
+                            <a class="btn btn-sm btn-outline-primary"
+                               href="{{ url_for('edit_timeline_event', event_id=event.id) }}">
+                                Изменить
+                            </a>
+                            <form method="post"
+                                  action="{{ url_for('delete_item', kind='timeline', item_id=event.id) }}"
+                                  onsubmit="return confirm('Удалить событие?')">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="btn btn-sm btn-outline-danger">Удалить</button>
+                            </form>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center text-secondary py-5">
+                <div class="heart mb-2">♡</div>
+                <h3 class="h5">Пока здесь тихо</h3>
+                <p class="mb-0">Добавь первое событие — и начнём собирать программу вашего дня.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

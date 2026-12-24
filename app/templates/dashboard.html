@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% block content %}<div class="dashboard-page"><div class="d-flex justify-content-between align-items-end mb-4"><div><div class="eyebrow">ПЛАНИРОВАНИЕ СВАДЬБЫ</div><h1 class="display-6">Всё под контролем</h1><p class="text-secondary mb-0">Дата мероприятия: {{ wedding_date }}</p></div><span class="heart">♥</span></div>
+<div class="card p-4 mb-4 text-center dashboard-countdown"
+     id="wedding-countdown"
+     data-wedding-date="{{ wedding_date }}">
+    <div class="eyebrow mb-2">ДО НАШЕГО ОСОБЕННОГО ДНЯ</div>
+    <div class="row justify-content-center g-3">
+        <div class="col-6 col-md-3">
+            <div class="display-5 fw-bold" id="countdown-days">—</div>
+            <div class="text-secondary">дней</div>
+        </div>
+        <div class="col-2 col-md-2">
+            <div class="display-6 fw-bold" id="countdown-hours">—</div>
+            <div class="text-secondary small">часов</div>
+        </div>
+        <div class="col-2 col-md-2">
+            <div class="display-6 fw-bold" id="countdown-minutes">—</div>
+            <div class="text-secondary small">минут</div>
+        </div>
+        <div class="col-2 col-md-2">
+            <div class="display-6 fw-bold" id="countdown-seconds">—</div>
+            <div class="text-secondary small">секунд</div>
+        </div>
+    </div>
+</div>
+<div class="row g-3 mb-4"><div class="col-6 col-lg-3"><div class="stat"><div class="text-secondary">Гости</div><div class="number">{{ guests }}</div></div></div><div class="col-6 col-lg-3"><div class="stat"><div class="text-secondary">Активные задачи</div><div class="number">{{ tasks }}</div></div></div><div class="col-6 col-lg-3"><div class="stat"><div class="text-secondary">Подрядчики</div><div class="number">{{ vendors }}</div></div></div><div class="col-6 col-lg-3"><div class="stat"><div class="text-secondary">План бюджета</div><div class="number">{{ '%.0f'|format(planned|float) }}</div><div class="small text-secondary">Факт: {{ '%.0f'|format(actual|float) }}</div></div></div></div><div class="row g-3"><div class="col-lg-8"><div class="card p-3 dashboard-panel"><div class="d-flex justify-content-between"><h2 class="h5">Ближайшие задачи</h2><a href="/tasks">Все задачи →</a></div>{% for t in upcoming %}<div class="task-row"><div><strong>{{ t.title }}</strong><div class="small text-secondary">{{ t.assignee or 'Без ответственного' }} · {{ t.due_date or 'Срок не задан' }}</div></div><span class="badge text-bg-light">{{ t.status }}</span></div>{% else %}<p class="text-secondary mb-0">Пока задач нет. Добавьте первую — например, выбрать площадку.</p>{% endfor %}</div></div><div class="col-lg-4"><div class="card p-3 dashboard-panel"><h2 class="h5">Быстрый переход</h2><div class="d-grid gap-2"><a class="btn btn-outline-primary" href="/guests">Список гостей</a><a class="btn btn-outline-primary" href="/budget">План бюджета</a><a class="btn btn-outline-primary" href="/vendors">Подрядчики</a><a class="btn btn-outline-primary" href="/tasks">План задач</a></div></div></div></div></div><script src="{{ url_for('static', filename='countdown.js') }}" defer></script>{% endblock %}

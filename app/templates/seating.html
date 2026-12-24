@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mb-4">
+    <div class="eyebrow">WEDDINGOS / ПЛАНИРОВАНИЕ</div>
+    <h1 class="h2">Рассадка гостей</h1>
+    <p class="text-secondary mb-0">Распределение приглашённых по столам · 3 сентября 2027</p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card p-3 h-100">
+            <div class="small text-secondary">Всего гостей</div>
+            <div class="h2 mb-0">{{ guests|length }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card p-3 h-100">
+            <div class="small text-secondary">Распределено</div>
+            <div class="h2 mb-0">{{ assigned_count }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card p-3 h-100">
+            <div class="small text-secondary">Без места</div>
+            <div class="h2 mb-0">{{ unassigned|length }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card p-3 h-100">
+            <div class="small text-secondary">Не смогут прийти</div>
+            <div class="h2 mb-0 text-secondary">{{ declined_guests|length }}</div>
+        </div>
+    </div>
+</div>
+
+{% if can_edit %}
+<div class="card p-3 mb-4">
+    <h2 class="h5 mb-3">Добавить стол</h2>
+    <form method="post" action="{{ url_for('create_seating_table') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-7">
+                <label class="form-label">Название стола</label>
+                <input class="form-control" name="name" maxlength="100"
+                       placeholder="Например: Стол 1 · Друзья жениха" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Вместимость</label>
+                <input class="form-control" type="number" name="capacity"
+                       min="1" max="50" value="8" required>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button class="btn btn-primary">Добавить</button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endif %}
+
+<h2 class="h5 mb-3">Столы <span class="text-secondary fw-normal">({{ tables|length }})</span></h2>
+<div class="row g-3 mb-4">
+    {% for table in tables %}
+    {% set seated = table_guests[table.id] %}
+    <div class="col-md-6 col-xl-4">
+        <div class="card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <div>
+                    <h3 class="h6 mb-1">{{ table.name }}</h3>
+                    <div class="small text-secondary">Занято: {{ seated|length }} из {{ table.capacity }}</div>
+                </div>
+                {% if seated|length >= table.capacity %}
+                    <span class="badge text-bg-warning">Полон</span>
+                {% else %}
+                    <span class="badge text-bg-success">Свободно: {{ table.capacity - seated|length }}</span>
+                {% endif %}
+            </div>
+            <div class="progress mb-3" style="height:6px">
+                <div class="progress-bar"
+                     style="width: {{ [100, (seated|length / table.capacity * 100)|round]|min }}%"></div>
+            </div>
+            {% if seated %}
+            <ul class="list-unstyled mb-0">
+                {% for guest in seated %}
+                <li class="d-flex justify-content-between align-items-center py-1 border-bottom">
+                    <span>{{ guest.name }}</span>
+                    {% if guest.seat_number %}
+                    <span class="small text-secondary">Место {{ guest.seat_number }}</span>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="small text-secondary mb-0">Пока никто не назначен</p>
+            {% endif %}
+            {% if can_edit %}
+            <form method="post"
+                  action="{{ url_for('delete_seating_table', table_id=table.id) }}"
+                  class="mt-3"
+                  onsubmit="return confirm('Удалить стол? Гости вернутся в список без места.')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-danger">Удалить стол</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="card p-4 text-center text-secondary">Столов пока нет. Добавь первый стол выше.</div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card p-3">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h2 class="h5 mb-0">Распределение гостей</h2>
+        <span class="small text-secondary">Назначение можно изменить в любой момент</span>
+    </div>
+    {% if declined_guests %}
+    <p class="small text-secondary mb-3">Не смогут прийти: {{ declined_guests|map(attribute='name')|join(', ') }}. Они не занимают места за столами.</p>
+    {% endif %}
+    {% if not tables %}
+        <p class="text-secondary mb-0">Сначала создай хотя бы один стол.</p>
+    {% elif not can_edit %}
+        <p class="text-secondary mb-0">У вас доступ только для просмотра.</p>
+    {% else %}
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Гость</th><th>Назначение</th></tr></thead>
+            <tbody>
+            {% for guest in active_guests %}
+            <tr>
+                <td>
+                    <strong>{{ guest.name }}</strong>
+                    {% if guest.side %}<div class="small text-secondary">{{ guest.side }}</div>{% endif %}
+                </td>
+                <td>
+                    <form method="post"
+                          action="{{ url_for('assign_seating', guest_id=guest.id) }}"
+                          class="row g-2 align-items-center">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="col-6 col-md-5">
+                            <select class="form-select form-select-sm" name="table_id">
+                                <option value="">Без стола</option>
+                                {% for table in tables %}
+                                <option value="{{ table.id }}"
+                                    {% if guest.table_id == table.id %}selected{% endif %}>
+                                    {{ table.name }} ({{ table_guests[table.id]|length }}/{{ table.capacity }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-3 col-md-3">
+                            <input class="form-control form-control-sm" type="number"
+                                   name="seat_number" min="1" max="50"
+                                   placeholder="Место" value="{{ guest.seat_number or '' }}">
+                        </div>
+                        <div class="col-3 col-md-4">
+                            <button class="btn btn-sm btn-outline-primary">Сохранить</button>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

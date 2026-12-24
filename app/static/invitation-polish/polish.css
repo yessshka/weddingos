@@ -1,0 +1,176 @@
+/* Дополнения к приглашению: мобильная кнопка RSVP и мелкие детали.
+   Вынесены отдельно от invitation.css, чтобы весь блок можно было отключить одним файлом. */
+
+::selection {
+    background: var(--honey);
+    color: var(--ink);
+}
+
+.invite-polish-cta {
+    display: none;
+}
+
+@media (max-width: 680px) {
+    .invite-page a.invite-polish-cta {
+        position: fixed;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        left: 50%;
+        z-index: 220;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: min(calc(100vw - 28px), 390px);
+        min-height: 56px;
+        padding: 10px 16px 10px 11px;
+        border: 1px solid rgba(255, 255, 255, 0.32);
+        border-radius: 999px;
+        background: var(--berry);
+        box-shadow: 0 18px 40px rgba(52, 20, 30, 0.28), 0 4px 0 var(--berry-deep);
+        color: var(--cream);
+        font-family: var(--sans);
+        font-size: 0.86rem;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        line-height: 1.25;
+        text-decoration: none;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translate(-50%, calc(100% + 34px));
+        transition: opacity 0.22s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.22s;
+    }
+
+    .invite-page a.invite-polish-cta.is-visible {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translate(-50%, 0);
+    }
+
+    .invite-page a.invite-polish-cta:active {
+        box-shadow: 0 10px 24px rgba(52, 20, 30, 0.24), 0 2px 0 var(--berry-deep);
+        transform: translate(-50%, 2px);
+    }
+
+    .invite-polish-cta__icon {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: #FFE1AB;
+        color: var(--berry);
+    }
+
+    .invite-polish-cta__icon svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .invite-polish-cta__label {
+        flex: 1;
+        text-align: left;
+    }
+
+    .invite-polish-cta__arrow {
+        flex: none;
+        width: 20px;
+        height: 20px;
+    }
+}
+
+@media (hover: hover) and (max-width: 680px) {
+    .invite-page a.invite-polish-cta.is-visible:hover {
+        background: var(--berry-deep);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .invite-polish-cta {
+        transition: none !important;
+    }
+}
+
+/* Трансфер и координаторы дня */
+
+.venue__transfer {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    max-width: 580px;
+    margin: 0 0 24px;
+    padding: 14px 17px;
+    border: 1px solid rgba(52, 32, 42, 0.14);
+    border-radius: 20px;
+    background: rgba(255, 248, 232, 0.52);
+}
+
+.venue__transfer-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--cream);
+}
+
+.venue__transfer-icon svg {
+    width: 15px;
+    height: 15px;
+}
+
+.venue__transfer-title {
+    display: block;
+    color: var(--ink);
+    font-size: 0.94rem;
+    font-weight: 700;
+    line-height: 1.45;
+}
+
+.venue__transfer-text {
+    margin: 3px 0 0;
+    color: var(--ink);
+    font-size: 0.9rem;
+    line-height: 1.65;
+}
+
+.invite-footer__coordinators {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px 22px;
+    margin-top: 24px;
+}
+
+.invite-footer__coordinator {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 180px;
+    padding: 13px 20px;
+    border: 1px solid rgba(255, 246, 232, 0.18);
+    border-radius: 18px;
+    background: rgba(255, 246, 232, 0.06);
+}
+
+.invite-footer__coordinator-name {
+    color: var(--cream);
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.invite-footer__coordinator a {
+    color: #FFE1AB;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-decoration-color: rgba(255, 225, 171, 0.5);
+    text-underline-offset: 4px;
+}
+
+.invite-footer__coordinator a:hover {
+    color: var(--white);
+}

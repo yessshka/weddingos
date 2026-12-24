@@ -1,0 +1,22 @@
+# Прямой HTTPS-вход WeddingOS. Caddy сам получает и продлевает сертификат Let's Encrypt.
+# HTTP/3 отключён на уровне сервера: только HTTP/1.1 и HTTP/2.
+{
+    servers {
+        protocols h1 h2
+    }
+}
+
+{$DOMAIN:wed.example.com} {
+    encode zstd gzip
+
+    header {
+        -Server
+    }
+
+    reverse_proxy app:8000
+}
+
+# Старый прямой HTTP-порт — постоянный редирект на основной HTTPS-адрес.
+:8443 {
+    redir https://{$DOMAIN:wed.example.com}{uri} permanent
+}

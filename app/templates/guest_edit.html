@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="mb-4">
+    <div class="eyebrow">WEDDINGOS / ГОСТИ</div>
+    <h1 class="h2">Редактирование гостя</h1>
+    <p class="text-secondary">{{ guest.name }}</p>
+</div>
+
+<div class="card p-3">
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Имя и фамилия</label>
+                <input class="form-control" name="name" value="{{ guest.name }}" required maxlength="140">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Кем приходится</label>
+                <input class="form-control" name="side"
+                       value="{{ guest.side or '' }}"
+                       placeholder="Например: друг жениха, мама невесты"
+                       maxlength="100">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Телефон</label>
+                <input class="form-control" name="phone" value="{{ guest.phone or '' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Ответ на приглашение</label>
+                <select class="form-select" name="rsvp">
+                    {% for value in ['Ожидает', 'Подтвердил', 'Отказался'] %}
+                    <option value="{{ value }}" {% if guest.rsvp == value %}selected{% endif %}>{{ value }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Проживание</label>
+                <select class="form-select" name="housing_status">
+                    {% for value in ['Уточняется', 'Нужно', 'Не нужно'] %}
+                    <option value="{{ value }}" {% if guest.housing_status == value %}selected{% endif %}>{{ value }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Количество человек</label>
+                <input class="form-control" type="number" name="housing_people" min="1" value="{{ guest.housing_people }}" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Дата заезда</label>
+                <input class="form-control" type="date" name="arrival_date" value="{{ guest.arrival_date.isoformat() if guest.arrival_date else '' }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Дата выезда</label>
+                <input class="form-control" type="date" name="departure_date" value="{{ guest.departure_date.isoformat() if guest.departure_date else '' }}">
+            </div>
+            <div class="col-12">
+                <label class="form-label">Комментарий по проживанию</label>
+                <textarea class="form-control" name="housing_notes" rows="3">{{ guest.housing_notes or '' }}</textarea>
+            </div>
+            <div class="col-12">
+                <label class="form-label">Общие заметки</label>
+                <textarea class="form-control" name="notes" rows="3">{{ guest.notes or '' }}</textarea>
+            </div>
+        </div>
+        <div class="d-flex gap-2 mt-4">
+            <button class="btn btn-primary">Сохранить изменения</button>
+            <a href="{{ url_for('guests') }}" class="btn btn-outline-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

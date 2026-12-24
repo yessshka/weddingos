@@ -174,3 +174,139 @@
 .invite-footer__coordinator a:hover {
     color: var(--white);
 }
+
+/* ── Дополнительные летние штрихи ─────────────────────────────────── */
+
+@keyframes invite-hero-rise {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.invite-hero__content > * {
+    animation: invite-hero-rise 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.invite-hero__content > :nth-child(1) {
+    animation-delay: 0.05s;
+}
+
+.invite-hero__content > :nth-child(2) {
+    animation-delay: 0.14s;
+}
+
+.invite-hero__content > :nth-child(3) {
+    animation-delay: 0.24s;
+}
+
+.invite-hero__content > :nth-child(4) {
+    animation-delay: 0.34s;
+}
+
+.invite-hero__content > :nth-child(5) {
+    animation-delay: 0.44s;
+}
+
+.invite-button {
+    position: relative;
+    overflow: hidden;
+}
+
+.invite-button::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -80%;
+    width: 42%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.36), transparent);
+    pointer-events: none;
+    transform: skewX(-18deg);
+    transition: left 0.55s ease;
+}
+
+.invite-button:hover::after {
+    left: 135%;
+}
+
+.program {
+    background-image:
+        radial-gradient(circle at 0% 30%, rgba(235, 125, 61, 0.09), transparent 24rem),
+        radial-gradient(circle at 100% 78%, rgba(156, 152, 81, 0.11), transparent 22rem);
+}
+
+.program__card {
+    background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(255, 252, 246, 0.82));
+}
+
+.dress {
+    background-color: var(--paper);
+    background-image: radial-gradient(rgba(228, 145, 30, 0.16) 1.5px, transparent 1.5px);
+    background-size: 28px 28px;
+}
+
+.dress .invite-section__inner {
+    isolation: isolate;
+}
+
+.dress .invite-section__inner::before {
+    content: "";
+    position: absolute;
+    top: -7%;
+    right: -150px;
+    z-index: -1;
+    width: 330px;
+    height: 330px;
+    border: 52px solid rgba(221, 31, 85, 0.065);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.dress .invite-section__inner::after {
+    content: "";
+    position: absolute;
+    bottom: -11%;
+    left: -175px;
+    z-index: -1;
+    width: 350px;
+    height: 350px;
+    border: 58px solid rgba(156, 152, 81, 0.11);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.invite-footer__names {
+    text-shadow: 0 2px 0 rgba(30, 30, 10, 0.18);
+}
+
+@media (max-width: 680px) {
+    .dress .invite-section__inner::before {
+        right: -190px;
+        width: 280px;
+        height: 280px;
+        border-width: 42px;
+    }
+
+    .dress .invite-section__inner::after {
+        bottom: -5%;
+        left: -200px;
+        width: 300px;
+        height: 300px;
+        border-width: 48px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .invite-hero__content > * {
+        animation: none;
+    }
+
+    .invite-button::after {
+        display: none;
+    }
+}
